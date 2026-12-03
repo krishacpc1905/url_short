@@ -1,5 +1,11 @@
 const express = require('express');
-const { handleGenerateShortUrl } = require('../controllers/url');
+const {
+  handleGenerateShortUrl,
+  handleGetAnalytics,
+} = require('../controllers/url');
 const router = express.Router();
+
 router.post("/", handleGenerateShortUrl);
-module.exports = router;        
+router.get("/analytics/:shortid", handleGetAnalytics);
+
+module.exports = router;
