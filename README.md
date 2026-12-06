@@ -17,7 +17,7 @@ A simple REST API that converts long URLs into short IDs. Opening a generated sh
 - MongoDB and Mongoose
 - `shortid` for generating short IDs
 - `dotenv` for environment configuration
-- Nodemon for development
+- Nodemon for development(restarts server)
 
 ## Project structure
 
