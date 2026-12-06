@@ -20,8 +20,15 @@ npm install
 On a Linux system that manages MongoDB with systemd:
 
 ```bash
-sudo systemctl start mongod
-sudo systemctl status mongod
+mongosh
+
+use url_short
+db.createCollection("urls")
+
+db.getName()
+show dbs
+show collections
+(expected : urls)
 ```
 
 Alternatively, start MongoDB directly and store its data in a local directory:
@@ -53,46 +60,69 @@ The server runs at `http://localhost:8001`.
 
 ## Available requests
 
-### Create a short URL
+Use these requests in Postman while the server is running with `npm start`.
 
-```bash
-curl -X POST http://localhost:8001/url \
-  -H 'Content-Type: application/json' \
-  -d '{"url":"https://example.com"}'
+### 1. Create a short URL
+
+- Method: `POST`
+- URL:
+
+```text
+http://localhost:8001/url
 ```
 
-Example response:
+- Body → `raw` → `JSON`:
 
 ```json
-{"shortid":"generated-id"}
+{
+  "url": "https://example.com"
+}
 ```
 
-### Open a short URL
+Expected response:
 
-Replace `generated-id` with the ID returned by the create request:
-
-```bash
-curl -L http://localhost:8001/generated-id
+```json
+{
+  "shortid": "generated-id"
+}
 ```
 
-This records a visit and redirects to the original URL.
+### 2. Open the short URL
 
-### View URL analytics
+Replace `generated-id` with the returned `shortid`.
 
-```bash
-curl http://localhost:8001/url/analytics/generated-id
+- Method: `GET`
+- URL:
+
+```text
+http://localhost:8001/generated-id
 ```
 
-Example response:
+This records a visit and redirects to `https://example.com`.
+
+### 3. View analytics
+
+- Method: `GET`
+- URL:
+
+```text
+http://localhost:8001/url/analytics/generated-id
+```
+
+Expected response:
 
 ```json
 {
   "totalClicks": 1,
   "analytics": [
-    {"timestamp": 1796553000000, "_id": "..."}
+    {
+      "timestamp": 1796553000000,
+      "_id": "..."
+    }
   ]
 }
 ```
+
 
 ## Request summary
 
