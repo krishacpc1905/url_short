@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+      name="description"
+      content="Create a short, easy-to-share link from any long URL."
+    >
+    <title>SnipLink | URL Shortener</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <main class="page-shell" id="main-content">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="brand" aria-label="SnipLink home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>SnipLink</span>
+        </div>
+
+        <div class="hero-copy">
+          <p class="eyebrow">Simple. Fast. Shareable.</p>
+          <h1 id="page-title">Turn long links into short ones.</h1>
+          <p class="intro">
+            Paste a URL below and get a compact link that is easier to share.
+          </p>
+        </div>
+
+        <form class="shorten-form" id="shorten-form" novalidate>
+          <div class="field-group">
+            <label for="url-input">Long URL</label>
+            <div class="input-row">
+              <input
+                id="url-input"
+                name="url"
+                type="url"
+                inputmode="url"
+                autocomplete="url"
+                placeholder="https://example.com/your/long/link"
+                aria-describedby="url-hint message"
+                required
+              >
+              <button id="submit-button" type="submit">Shorten URL</button>
+            </div>
+            <p class="field-hint" id="url-hint">Include http:// or https:// in your URL.</p>
+          </div>
+        </form>
+
+        <div class="message" id="message" role="status" aria-live="polite"></div>
+
+        <section class="result" id="result" aria-labelledby="result-title" tabindex="-1" hidden>
+          <p class="result-label" id="result-title">Your short link</p>
+          <a
+            class="short-url"
+            id="short-url"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          ></a>
+          <div class="action-row">
+            <button class="secondary-button" id="copy-button" type="button">
+              Copy link
+            </button>
+            <a
+              class="button-link"
+              id="open-button"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Open link</a>
+            <button class="secondary-button" id="analytics-button" type="button">
+              View analytics
+            </button>
+          </div>
+        </section>
+
+        <section
+          class="analytics-panel"
+          id="analytics-panel"
+          aria-labelledby="analytics-title"
+          tabindex="-1"
+          hidden
+        >
+          <div class="analytics-heading">
+            <div>
+              <p class="result-label">Link performance</p>
+              <h2 id="analytics-title">Analytics</h2>
+            </div>
+            <div class="click-stat" aria-label="Total clicks">
+              <strong id="click-count">0</strong>
+              <span>Total clicks</span>
+            </div>
+          </div>
+          <p class="analytics-status" id="analytics-status" role="status" aria-live="polite"></p>
+          <ol class="visit-list" id="visit-list"></ol>
+        </section>
+
+        <section
+          class="recent-panel"
+          id="recent-panel"
+          aria-labelledby="recent-title"
+          hidden
+        >
+          <div class="recent-heading">
+            <div>
+              <p class="result-label">Saved in this browser</p>
+              <h2 id="recent-title">Recent links</h2>
+            </div>
+            <button class="text-button" id="clear-recent-button" type="button">
+              Clear history
+            </button>
+          </div>
+          <ul class="recent-list" id="recent-list"></ul>
+        </section>
+      </section>
+
+      <footer>
+        <p>Built with Node.js, Express, and MongoDB.</p>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -2,31 +2,17 @@ require('dotenv').config();
 
 
 const express = require('express');
+const path = require('path');
 const {connectToMongoDB}= require("./connect");
 const app = express();
 const PORT = 8001;
-const URL = require('./models/url');
 const urlRoutes = require('./routes/url');
+const {handleRedirect} = require('./controllers/url');
 
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "public")));
 app.use("/url", urlRoutes);
-app.get("/:shortid", async (req, res) => {
-  const shortId = req.params.shortid;
-  const entry = await URL.findOneAndUpdate(
-    { shortid: shortId },
-    {
-      $push: {
-        visithistory: { timestamp: Date.now() },
-      },
-    },
-  );
-
-  if (!entry) {
-    return res.status(404).json({ error: "Short URL not found" });
-  }
-
-  return res.redirect(entry.redirectURL);
-});
+app.get("/:shortid", handleRedirect);
 async function startServer() {
   try {
     await connectToMongoDB(process.env.MONGO_URI);

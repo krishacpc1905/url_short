@@ -9,6 +9,8 @@ A simple REST API that converts long URLs into short IDs. Opening a generated sh
 - Record a timestamp for every visit
 - View the total clicks and visit history for a short URL
 - Store URLs and analytics persistently in MongoDB
+- Use a responsive browser interface with copy and analytics controls
+- Keep the five most recently created links in browser storage
 
 ## Technologies
 
@@ -18,6 +20,8 @@ A simple REST API that converts long URLs into short IDs. Opening a generated sh
 - `shortid` for generating short IDs
 - `dotenv` for environment configuration
 - Nodemon for development
+- HTML, CSS, and browser JavaScript
+- Node.js's built-in test runner
 
 ## Project structure
 
@@ -29,6 +33,12 @@ url_short/
 │   └── url.js       # Mongoose URL model and schema
 ├── routes/
 │   └── url.js       # URL API routes
+├── public/
+│   ├── css/          # Responsive interface styles
+│   ├── js/           # API calls and recent-link storage
+│   └── index.html    # Browser interface
+├── test/
+│   └── url-controller.test.js # Request-handler tests
 ├── connect.js       # MongoDB connection helper
 ├── index.js         # Express application and redirect route
 ├── guide.md         # Installation, startup, and request commands
@@ -92,6 +102,10 @@ This project demonstrates the following backend development concepts:
 - **Analytics tracking:** Updating a document with visit timestamps and calculating click totals.
 - **Error handling:** Returning appropriate responses when input or a short URL is missing.
 - **Modular Node.js:** Sharing functionality with CommonJS `require` and `module.exports`.
+- **Browser APIs:** Using Fetch, Clipboard, and localStorage from client-side JavaScript.
+- **Responsive design:** Adapting the interface for desktop, mobile, and reduced-motion preferences.
+- **Accessibility:** Adding semantic markup, keyboard focus management, and live status announcements.
+- **Automated testing:** Testing success and failure paths with mocked database operations.
 
 ## Data model
 
