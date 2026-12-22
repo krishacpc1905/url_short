@@ -9,6 +9,11 @@ const urlSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  urlKey: {
+    type: String,
+    unique: true,
+    sparse: true,
+  },
   visithistory: [{ timestamp: { type: Number } }],
 }, { timestamps: true });
 

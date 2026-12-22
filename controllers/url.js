@@ -23,13 +23,42 @@ function createUrlHandlers(Model, generateShortId = shortid.generate) {
         }
 
         try {
-            const shortId = generateShortId();
-            await Model.create({
-                shortid: shortId,
-                redirectURL,
-                visithistory: [],
+            const existingEntry = await Model.findOne({ redirectURL }).sort({
+                createdAt: 1,
+                _id: 1,
             });
-            return res.status(201).json({ shortid: shortId });
+            if (existingEntry) {
+                return res.json({ shortid: existingEntry.shortid });
+            }
+
+            const shortId = generateShortId();
+            let entry;
+
+            try {
+                entry = await Model.findOneAndUpdate(
+                    { urlKey: redirectURL },
+                    {
+                        $setOnInsert: {
+                            shortid: shortId,
+                            redirectURL,
+                            urlKey: redirectURL,
+                            visithistory: [],
+                        },
+                    },
+                    { upsert: true, new: true },
+                );
+            } catch (error) {
+                if (error.code !== 11000) {
+                    throw error;
+                }
+
+                entry = await Model.findOne({ urlKey: redirectURL });
+                if (!entry) {
+                    throw error;
+                }
+            }
+
+            return res.status(201).json({ shortid: entry.shortid });
         } catch (error) {
             console.error("Failed to create short URL:", error.message);
             return res.status(500).json({ error: "Failed to create short URL" });

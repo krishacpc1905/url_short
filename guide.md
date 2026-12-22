@@ -87,6 +87,8 @@ Expected response:
 }
 ```
 
+Submitting the same exact destination URL again returns its existing `shortid` instead of creating another short link.
+
 ### 2. Open the short URL
 
 Replace `generated-id` with the returned `shortid`.

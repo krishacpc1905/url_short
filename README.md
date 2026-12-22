@@ -5,6 +5,7 @@ A simple REST API that converts long URLs into short IDs. Opening a generated sh
 ## Features
 
 - Create a unique short ID for a long URL
+- Reuse the same short ID when the same normalized URL is submitted again
 - Redirect short URLs to their original destinations
 - Record a timestamp for every visit
 - View the total clicks and visit history for a short URL
@@ -19,7 +20,7 @@ A simple REST API that converts long URLs into short IDs. Opening a generated sh
 - MongoDB and Mongoose
 - `shortid` for generating short IDs
 - `dotenv` for environment configuration
-- Nodemon for development
+- Nodemon for development (restarts server)
 - HTML, CSS, and browser JavaScript
 - Node.js's built-in test runner
 
@@ -48,7 +49,7 @@ url_short/
 ## How it works
 
 1. A client sends a long URL to `POST /url`.
-2. The server generates a unique short ID and saves it with the original URL.
+2. The server reuses an existing short ID for the same normalized URL, or generates and saves a new one.
 3. Visiting `GET /:shortid` records the visit and redirects the client.
 4. `GET /url/analytics/:shortid` returns the click count and visit timestamps.
 

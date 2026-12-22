@@ -38,8 +38,14 @@ test("create rejects a missing or invalid URL", async (t) => {
 test("create stores a valid URL and returns its short ID", async () => {
     let savedDocument;
     const Model = {
-        async create(document) {
-            savedDocument = document;
+        findOne() {
+            return { sort: async () => null };
+        },
+        async findOneAndUpdate(query, update, options) {
+            assert.deepEqual(query, { urlKey: "https://example.com/docs" });
+            assert.deepEqual(options, { upsert: true, new: true });
+            savedDocument = update.$setOnInsert;
+            return savedDocument;
         },
     };
     const handlers = createUrlHandlers(Model, () => "test-id");
@@ -55,8 +61,76 @@ test("create stores a valid URL and returns its short ID", async () => {
     assert.deepEqual(savedDocument, {
         shortid: "test-id",
         redirectURL: "https://example.com/docs",
+        urlKey: "https://example.com/docs",
         visithistory: [],
     });
+});
+
+test("create returns the existing short ID for a repeated URL", async () => {
+    const entries = [];
+    let upsertCount = 0;
+    const Model = {
+        findOne(query) {
+            return {
+                sort: async () => entries.find(
+                    (entry) => entry.redirectURL === query.redirectURL,
+                ) || null,
+            };
+        },
+        async findOneAndUpdate(query, update) {
+            upsertCount += 1;
+            const entry = update.$setOnInsert;
+            entries.push(entry);
+            return entry;
+        },
+    };
+    const handlers = createUrlHandlers(Model, () => "test-id");
+    const firstResponse = createResponse();
+    const secondResponse = createResponse();
+
+    await handlers.handleGenerateShortUrl(
+        { body: { url: "https://example.com/docs" } },
+        firstResponse,
+    );
+    await handlers.handleGenerateShortUrl(
+        { body: { url: "https://example.com/docs" } },
+        secondResponse,
+    );
+
+    assert.deepEqual(firstResponse.body, { shortid: "test-id" });
+    assert.deepEqual(secondResponse.body, { shortid: "test-id" });
+    assert.equal(upsertCount, 1);
+});
+
+test("create returns the URL inserted by a concurrent request", async () => {
+    const concurrentEntry = {
+        shortid: "concurrent-id",
+        redirectURL: "https://example.com/",
+        urlKey: "https://example.com/",
+    };
+    const Model = {
+        findOne(query) {
+            if (query.urlKey) {
+                return Promise.resolve(concurrentEntry);
+            }
+            return { sort: async () => null };
+        },
+        async findOneAndUpdate() {
+            const error = new Error("duplicate key");
+            error.code = 11000;
+            throw error;
+        },
+    };
+    const handlers = createUrlHandlers(Model, () => "another-id");
+    const res = createResponse();
+
+    await handlers.handleGenerateShortUrl(
+        { body: { url: "https://example.com" } },
+        res,
+    );
+
+    assert.equal(res.statusCode, 201);
+    assert.deepEqual(res.body, { shortid: "concurrent-id" });
 });
 
 test("create returns 500 when storage fails", async (t) => {
