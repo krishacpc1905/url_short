@@ -53,6 +53,10 @@ void main(){
   }
 
   o = tanh4(0.2 * o);
+  float luminance = dot(o.rgb, vec3(0.299, 0.587, 0.114));
+  vec3 deepBlue = vec3(0.025, 0.06, 0.24);
+  vec3 brightViolet = vec3(0.48, 0.3, 1.0);
+  o.rgb = mix(deepBlue, brightViolet, smoothstep(0.05, 0.95, luminance));
   o.a = 1.0;
   fragColor = o;
 }`;

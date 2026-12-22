@@ -36,7 +36,8 @@
     ]
   },
   "decisions": [
-    "Use a dark editorial landing page with the supplied WebGL shader as an atmospheric background and a high-contrast URL workspace"
+    "Use a dark editorial landing page with the supplied WebGL shader as an atmospheric background and a high-contrast URL workspace",
+    "Use blue-to-violet accents throughout the shader, primary actions, links, focus states, and ambient glow"
   ],
   "evidence": [],
   "generatedAt": "2026-12-10T20:30:28.094Z"
