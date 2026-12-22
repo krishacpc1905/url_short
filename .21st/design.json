@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "project": {
+    "name": "url_short",
+    "productType": null,
+    "stack": []
+  },
+  "sources": {
+    "tokens": [],
+    "components": [],
+    "assets": [],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "unknown",
+    "colors": {},
+    "typography": {},
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {},
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [
+      "Preserve the static Express frontend and existing URL, analytics, and recent-history behavior",
+      "Keep keyboard focus, live status messaging, responsive layouts, and reduced-motion support"
+    ],
+    "avoid": [
+      "Adding uncompiled React or TypeScript components to the static production path"
+    ]
+  },
+  "decisions": [
+    "Use a dark editorial landing page with the supplied WebGL shader as an atmospheric background and a high-contrast URL workspace"
+  ],
+  "evidence": [],
+  "generatedAt": "2026-12-10T20:30:28.094Z"
+}

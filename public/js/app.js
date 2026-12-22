@@ -18,6 +18,127 @@ const clearRecentButton = document.querySelector("#clear-recent-button");
 const RECENT_LINKS_KEY = "sniplink-recent-links";
 const MAX_RECENT_LINKS = 5;
 
+const vertexShaderSource = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 a_pos;
+void main(){ gl_Position = vec4(a_pos,0.0,1.0); }`;
+
+const fragmentShaderSource = `#version 300 es
+precision highp float;
+out vec4 fragColor;
+uniform vec2 u_res;
+uniform float u_time;
+
+float tanh1(float x){ float e = exp(2.0*x); return (e-1.0)/(e+1.0); }
+vec4 tanh4(vec4 v){ return vec4(tanh1(v.x), tanh1(v.y), tanh1(v.z), tanh1(v.w)); }
+
+void main(){
+  vec3 FC = vec3(gl_FragCoord.xy, 0.0);
+  vec3 r = vec3(u_res, max(u_res.x, u_res.y));
+  float t = u_time;
+  vec4 o = vec4(0.0);
+  vec3 p = vec3(0.0);
+  vec3 v = vec3(1.0, 2.0, 6.0);
+  float i = 0.0, z = 1.0, d = 1.0, f = 1.0;
+
+  for ( ; i++ < 5e1;
+        o.rgb += (cos((p.x + z + v) * 0.1) + 1.0) / d / f / z )
+  {
+    p = z * normalize(FC * 2.0 - r.xyy);
+    vec4 m = cos((p + sin(p)).y * 0.4 + vec4(0.0, 33.0, 11.0, 0.0));
+    p.xz = mat2(m) * p.xz;
+    p.x += t / 0.2;
+    z += (d = length(cos(p / v) * v + v.zxx / 7.0) /
+          (f = 2.0 + d / exp(p.y * 0.2)));
+  }
+
+  o = tanh4(0.2 * o);
+  o.a = 1.0;
+  fragColor = o;
+}`;
+
+function initializeShader() {
+  const canvas = document.querySelector("#shader-canvas");
+  const errorOutput = document.querySelector("#shader-error");
+  const gl = canvas?.getContext("webgl2", { premultipliedAlpha: false });
+
+  if (!canvas || !gl) {
+    if (errorOutput) errorOutput.textContent = "";
+    return;
+  }
+
+  const compile = (type, source) => {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      throw new Error(gl.getShaderInfoLog(shader) || "Shader compile error");
+    }
+    return shader;
+  };
+
+  try {
+    const program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexShaderSource));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentShaderSource));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program) || "Shader link error");
+    }
+    gl.useProgram(program);
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW,
+    );
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    const resolutionUniform = gl.getUniformLocation(program, "u_res");
+    const timeUniform = gl.getUniformLocation(program, "u_time");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const startTime = performance.now();
+    let animationFrame = 0;
+
+    const resize = () => {
+      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      const width = Math.floor(canvas.clientWidth * dpr);
+      const height = Math.floor(canvas.clientHeight * dpr);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      gl.viewport(0, 0, width, height);
+      gl.uniform2f(resolutionUniform, width, height);
+    };
+
+    const draw = () => {
+      resize();
+      gl.uniform1f(timeUniform, (performance.now() - startTime) / 1000);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      if (!prefersReducedMotion.matches && !document.hidden) {
+        animationFrame = requestAnimationFrame(draw);
+      }
+    };
+
+    const restart = () => {
+      cancelAnimationFrame(animationFrame);
+      draw();
+    };
+
+    window.addEventListener("resize", restart, { passive: true });
+    document.addEventListener("visibilitychange", restart);
+    prefersReducedMotion.addEventListener("change", restart);
+    draw();
+  } catch (error) {
+    errorOutput.textContent = "";
+    console.error("Shader unavailable:", error);
+  }
+}
+
 let currentShortId = "";
 let currentShortUrl = "";
 
@@ -294,3 +415,4 @@ clearRecentButton.addEventListener("click", () => {
 });
 
 renderRecentLinks();
+initializeShader();
